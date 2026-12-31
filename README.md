@@ -1,0 +1,55 @@
+# Last Train
+
+A browser survival game built with Phaser 3, TypeScript and Vite.
+Click either carriage to inspect it. Click again or press Escape to return. Press Space to pause or resume. Press H or click the engine body to toggle the headlight.
+
+Use Node.js 22.20 or compatible and npm.
+
+- `npm ci` installs the locked dependencies on a fresh checkout.
+- `npm run dev` starts the local development server.
+- `npm run build` type-checks and builds into `dist/`.
+- `npm run preview` serves the production build locally.
+
+## Art checkpoints
+
+- [Original concept](docs/last-train-concept.png)
+- [Milestone 1 browser capture](docs/milestone-1.png)
+
+- [Milestone 2 browser capture](docs/milestone-2.png)
+- [Milestone 3 browser capture](docs/milestone-3.png)
+
+The 1672 × 941 test track has its rail at y=666. The locomotive container
+is anchored at rail height. Its chassis, rear coupler, window tint, light
+and two bogies are composed in src/locomotive.ts. The wheel assemblies are built separately in src/runningGear.ts.
+
+Seven layers in src/landscape.ts share one travel distance. The railway uses the lower strip of the original test track. The sky and clouds move together.
+
+The sleeper and workshop use shared wheel and coupler frames. The six furniture sprites in src/carriages.ts can be positioned separately. Lamps and wall fixtures are part of the shells.
+
+## Milestone 4
+
+[Full crew browser capture](docs/milestone-4.png)
+
+Each PNG in public/assets/crew has four activity poses above four walking
+poses. The shared simulation clock drives Jack at the controls, Riley at
+the bench, Ellie reading, Marcus drinking coffee and Sam hauling boxes.
+Space freezes both the crew and scenery. Only Sam currently walks. These
+are looping visual routines with no inventory or job simulation.
+
+## Milestone 5
+
+[Storm browser capture](docs/milestone-5.png)
+
+Press R to toggle rain, puddle ripples, haze and lightning. Reduced motion
+disables lightning. The locomotive exhaust, stove steam and wrench sparks
+continue in clear weather. All effects use the same pause clock as the crew.
+The painted rain marks on the carriage roofs and windows remain in both modes.
+
+## Milestone 6
+
+[Assembled train in Chrome](docs/milestone-6.png)
+
+The 12 wheel faces turn by distance divided by rolling radius. Each body
+samples the track at its own position while the wheelsets remain on the rail.
+Cabin lamps and the stove cast warm light. Passing zombie silhouettes are
+scenery only. This prototype has no combat, inventory or survival simulation.
