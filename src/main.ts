@@ -3,12 +3,17 @@ import { createCrew, loadCrew } from './crew'
 import Phaser from 'phaser'
 import { assembleTrain } from './carriages'
 import { createLandscape, loadLandscape, railY } from './landscape'
+import { Simulation } from './simulation/simulation'
+import type { TimeScale } from './simulation/state'
+
+// 40 km/h scrolls the rail at 240 pixels per second at 1x.
+const pixelsPerKm = 360
+const timeKeys: [string, TimeScale][] = [['ONE', 1], ['TWO', 2], ['THREE', 4]]
 
 class Journey extends Phaser.Scene {
-  private elapsed = 0
+  private simulation!: Simulation
   private animateCrew!: (ms: number) => void
   private atmosphere!: (ms: number) => void
-  private paused = false
   private travel!: (distance: number) => void
   private scroll!: (distance: number) => void
 
@@ -21,6 +26,7 @@ class Journey extends Phaser.Scene {
   }
 
   create() {
+    this.simulation = new Simulation()
     this.scroll = createLandscape(this)
     this.scroll(0)
     const train = assembleTrain(this, railY)
@@ -31,22 +37,26 @@ class Journey extends Phaser.Scene {
     this.atmosphere = createAtmosphere(this, train)
     this.atmosphere(0)
     this.input.keyboard?.on('keydown-SPACE', (event: KeyboardEvent) => {
-      if (!event.repeat) this.paused = !this.paused
+      if (!event.repeat) this.simulation.togglePause()
     })
+    for (const [key, scale] of timeKeys) {
+      this.input.keyboard?.on('keydown-' + key, () => this.simulation.setTimeScale(scale))
+    }
   }
 
   update(_time: number, delta: number) {
-    if (this.paused) return
-    this.elapsed += Math.min(delta, 64)
-    const distance = this.elapsed * 0.24
+    if (this.simulation.state.paused) return
+    this.simulation.advance(Math.min(delta, 64))
+    const { elapsedMs, distanceKm } = this.simulation.view()
+    const distance = distanceKm * pixelsPerKm
     this.travel(distance)
-    this.animateCrew(this.elapsed)
-    this.atmosphere(this.elapsed)
+    this.animateCrew(elapsedMs)
+    this.atmosphere(elapsedMs)
     this.scroll(distance)
   }
 }
 
-new Phaser.Game({
+export const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
   width: 1672,

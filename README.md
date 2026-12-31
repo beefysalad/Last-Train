@@ -1,14 +1,17 @@
 # Last Train
 
 A browser survival game built with Phaser 3, TypeScript and Vite.
-Click either carriage to inspect it. Click again or press Escape to return. Press Space to pause or resume. Press H or click the engine body to toggle the headlight.
+Click either carriage to inspect it. Click again or press Escape to return. Press Space to pause or resume. Press 1, 2 or 3 for 1×, 2× or 4× speed. Press H or click the engine body to toggle the headlight.
 
 Use Node.js 22.20 or compatible and npm.
 
 - `npm ci` installs the locked dependencies on a fresh checkout.
 - `npm run dev` starts the local development server.
+- `npm test` runs the automated tests.
 - `npm run build` type-checks and builds into `dist/`.
 - `npm run preview` serves the production build locally.
+
+See the [roadmap](docs/ROADMAP.md) for planned gameplay.
 
 ## Art checkpoints
 

@@ -14,6 +14,8 @@ function actor(scene: Phaser.Scene, name: string, height: number, anchors: numbe
   const cell = width / 4
   const row = Math.floor(h / 2)
   const frames = Array.from({ length: 8 }, (_, i) => {
+    // Textures outlive the scene, so a restart finds its frames already cut.
+    if (texture.has(String(i))) return texture.get(String(i))
     const x = Math.round((i % 4) * cell)
     return texture.add(String(i), 0, x, i < 4 ? 0 : row,
       Math.round((i % 4 + 1) * cell) - x, row)!

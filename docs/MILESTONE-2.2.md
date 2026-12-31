@@ -44,7 +44,7 @@ The following penalties are proposed test defaults. Tune after measuring the fir
 
 - [ ] Schedule the first meal 12 elapsed hours after departure, Day 2 at 06:00. Process each crossed 12-hour boundary once using elapsed simulation time. Midnight alone does not trigger a meal.
 - [ ] Feed living survivors in order of most consecutive misses, breaking ties by stable ID. Spend one ration per served survivor and reset their miss counter. Skip anyone at zero health.
-- [ ] First missed meal adds hunger. Each consecutive miss from the second onward costs 10 health. Clamp at zero. A dead survivor cannot eat or receive treatment. Death remains permanent within a run.
+- [ ] First missed meal adds hunger. Each consecutive miss from the second onward costs 25 health, so an untreated survivor at full health dies on the fifth. Clamp at zero. A dead survivor cannot eat or receive treatment. Death remains permanent within a run.
 - [ ] Deduct 2 shared morale points per missed serving. Restore 1 point for a fully fed meal with at least one living survivor. Apply this once per meal. Reserve productivity effects for jobs in 2.4.
 - [ ] Add a treatment command. Spend one kit to restore up to 25 health to one living injured survivor. Reject unknown IDs, full health, death and empty supplies without consuming a kit. Treatment does not reset hunger.
 - [ ] Expose shortage and living-crew information for later UI. Leave defeat rules and end screens to 2.8. Empty fuel alone is recoverable.
@@ -66,7 +66,7 @@ The following penalties are proposed test defaults. Tune after measuring the fir
 | Stopped for 12 game hours with the initial crew | Five rations used, no additional distance or fuel spent |
 | Continuous travel to empty tank | Stops at approximately 333.33 km, no negative fuel, time continues |
 | Refuel, then set target speed | Smooth acceleration from rest without a distance jump |
-| Six meals with five living crew and no resupply | Zero rations at 72 hours, first hunger at 84 hours, first health loss at 96 hours |
+| Six meals with five living crew and no resupply | Zero rations at 72 hours, first hunger at 84 hours, first health loss at 96 hours, starvation deaths at 132 hours without treatment |
 | Partial meal, repeated starvation, treatment and death | Deterministic allocation, bounded scores, no free healing or resurrection |
 | New run after shortages | Clean crew records, full starting stocks, normal speed, no duplicated deadlines |
 | Seven-day fixture with scheduled resupply | 14 meals processed exactly once, 70 servings for five living crew |
