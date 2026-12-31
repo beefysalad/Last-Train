@@ -3,11 +3,12 @@ import { createCrew, loadCrew } from './crew'
 import Phaser from 'phaser'
 import { assembleTrain } from './carriages'
 import { createLandscape, loadLandscape, railY } from './landscape'
+import { devResupply, devResupplyKey } from './devResupply'
 import { Simulation } from './simulation/simulation'
 import type { TimeScale } from './simulation/state'
 
-// 40 km/h scrolls the rail at 240 pixels per second at 1x.
-const pixelsPerKm = 360
+// 10 km/h scrolls the rail at 240 pixels per second at 1x.
+const pixelsPerKm = 1440
 const timeKeys: [string, TimeScale][] = [['ONE', 1], ['TWO', 2], ['THREE', 4]]
 
 class Journey extends Phaser.Scene {
@@ -41,6 +42,11 @@ class Journey extends Phaser.Scene {
     })
     for (const [key, scale] of timeKeys) {
       this.input.keyboard?.on('keydown-' + key, () => this.simulation.setTimeScale(scale))
+    }
+    if (import.meta.env.DEV) {
+      this.input.keyboard?.on('keydown-' + devResupplyKey, (event: KeyboardEvent) => {
+        if (!event.repeat) this.simulation.resupply(devResupply)
+      })
     }
   }
 

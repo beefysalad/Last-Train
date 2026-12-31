@@ -7,15 +7,17 @@ function play(sim: Simulation, ms: number, frameMs = 10) {
 
 test('the train starts at zero distance, already cruising', () => {
   expect(new Simulation().state).toMatchObject({
-    elapsedMs: 0, distanceKm: 0, speedKmh: 40, targetSpeedKmh: 40,
+    elapsedMs: 0, distanceKm: 0, speedKmh: 10, targetSpeedKmh: 10,
   })
 })
 
-test('cruising for one game hour covers 40 km', () => {
+test('one real minute at 1× covers one game hour, 10 km and 3 L of fuel', () => {
   const sim = new Simulation()
   play(sim, 60_000)
   expect(sim.state.elapsedMs).toBe(60_000)
-  expect(sim.state.distanceKm).toBeCloseTo(40, 6)
+  expect(sim.state.distanceKm).toBeCloseTo(10, 6)
+  expect(sim.state.fuelLiters).toBeCloseTo(97, 6)
+  expect(sim.state.food).toBe(30)
 })
 
 test('pausing freezes time and distance until resumed', () => {
@@ -50,7 +52,7 @@ test('the train brakes gradually to a stop and never reverses', () => {
   sim.setTargetSpeed(0)
   play(sim, 1000)
   expect(sim.state.speedKmh).toBeGreaterThan(0)
-  expect(sim.state.speedKmh).toBeLessThan(40)
+  expect(sim.state.speedKmh).toBeLessThan(10)
   play(sim, 20_000)
   const stopped = sim.state.distanceKm
   play(sim, 5000)
@@ -87,7 +89,7 @@ test('the view moves smoothly between simulation ticks', () => {
   for (let i = 0; i < 20; i++) {
     sim.advance(10)
     const next = sim.view().distanceKm
-    expect(next - last).toBeCloseTo(40 * 10 / 60_000, 9)
+    expect(next - last).toBeCloseTo(10 * 10 / 60_000, 9)
     last = next
   }
 })
@@ -96,4 +98,55 @@ test('game state survives a JSON round trip', () => {
   const sim = new Simulation()
   play(sim, 1234)
   expect(JSON.parse(JSON.stringify(sim.state))).toEqual(sim.state)
+})
+
+test.each([
+  { scale: 1 as const, frameMs: 8 },
+  { scale: 2 as const, frameMs: 16 },
+  { scale: 4 as const, frameMs: 32 },
+])('the same simulated time at $scale× matches other scales', ({ scale, frameMs }) => {
+  const reference = new Simulation()
+  play(reference, 12_000, 10)
+  const sim = new Simulation()
+  sim.setTimeScale(scale)
+  play(sim, 12_000 / scale, frameMs)
+  const { timeScale: _scale, ...rest } = sim.state
+  const { timeScale: _refScale, ...expected } = reference.state
+  expect(rest).toEqual(expected)
+})
+
+test('a stopped train spends no fuel while the clock continues', () => {
+  const sim = new Simulation()
+  sim.setTargetSpeed(0)
+  play(sim, 5_000)
+  expect(sim.state.speedKmh).toBe(0)
+  const stopped = { distanceKm: sim.state.distanceKm, fuelLiters: sim.state.fuelLiters }
+  play(sim, 60_000)
+  expect(sim.state.distanceKm).toBe(stopped.distanceKm)
+  expect(sim.state.fuelLiters).toBe(stopped.fuelLiters)
+  expect(sim.state.elapsedMs).toBe(65_000)
+})
+
+test('continuous travel stops near 333.33 km with no negative fuel', () => {
+  const sim = new Simulation()
+  play(sim, 34 * 60_000)
+  expect(sim.state.distanceKm).toBeCloseTo(100 / 0.3, 6)
+  expect(sim.state.fuelLiters).toBe(0)
+  expect(sim.state.speedKmh).toBe(0)
+  expect(sim.state.targetSpeedKmh).toBe(0)
+  const stoppedAt = sim.state.elapsedMs
+  play(sim, 60_000)
+  expect(sim.state.elapsedMs).toBe(stoppedAt + 60_000)
+  expect(sim.state.distanceKm).toBeCloseTo(100 / 0.3, 6)
+  expect(sim.state.fuelLiters).toBe(0)
+})
+
+test('an empty tank blocks acceleration until fuel returns', () => {
+  const sim = new Simulation()
+  play(sim, 34 * 60_000)
+  expect(sim.state.fuelLiters).toBe(0)
+  sim.setTargetSpeed(10)
+  play(sim, 5_000)
+  expect(sim.state.speedKmh).toBe(0)
+  expect(sim.state.distanceKm).toBeCloseTo(100 / 0.3, 6)
 })
