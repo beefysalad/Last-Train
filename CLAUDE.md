@@ -6,7 +6,7 @@ AGENT.md is the source of truth shared with Codex. It holds the commands, file m
 
 ## Phase status
 
-- **Phase 1, visual prototype: done.** Everything on screen is presentation. No resource, job, need, threat or destination exists as data.
+- **Phase 1, visual prototype: done.** See AGENT.md for current simulation and HUD capabilities.
 - **Phase 2, survival management: in progress.** `docs/ROADMAP.md` has the milestones, decisions and open questions. The concept image shows the intended HUD: day and clock, fuel, food, medkits, crew count, pause and fast-forward, Crew/Build/Map/Supplies, and next stop. Its numbers and names are illustrative, not a spec.
 
 Don't describe a planned system as working, and don't invent game rules (drain rates, death, combat, win conditions) to fill a gap. Ask, or propose values and label them as proposals.
@@ -23,8 +23,8 @@ Phase 2 keeps these boundaries:
 
 Things that will catch you out:
 
-- Phaser stops pointer input from reaching lower scenes only when an interactive object in the upper scene is hit. Give HUD panels an interactive background, not just their buttons.
-- Keyboard events reach every scene. Space, R, H, Escape and 1 to 3 are taken. Decide what Escape does when a panel is open and the camera is zoomed.
+- Phaser stops pointer input from reaching lower scenes only when an interactive object in the upper scene is hit. The HUD scene uses a DOM overlay. Keep its press-event guards in place so clicks stay out of the world.
+- Keyboard events reach every scene. Space, R, H, Escape and 1 to 3 are taken. Escape closes an open panel before resetting carriage zoom.
 - Riley's sparks in `atmosphere.ts` are timed to her 1860 ms loop in `crew.ts`. Change them together.
 - `main.ts` exports `game` so browser checks can reach the live scene. Game code shouldn't import it.
 

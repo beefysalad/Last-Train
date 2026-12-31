@@ -1,6 +1,6 @@
 # Milestone 2.3 — Survival HUD
 
-**Status** — Proposed implementation plan. The clock and time controls depend on 2.1. Resource displays and crew status depend on [Milestone 2.2](MILESTONE-2.2.md). Layout and input work can start while those rules are being implemented.
+**Status** — Implemented on milestone-2.3. See [desktop](hud-desktop.png) and [portrait](hud-portrait.png). The Crew panel also supports treatment and Map supports braking and departure. The clock and time controls depend on 2.1. Resource displays and crew status depend on [Milestone 2.2](MILESTONE-2.2.md). Layout and input work can start while those rules are being implemented.
 
 **Player goal** — See how far the train can travel, whether everyone can eat at the next meal and how to pause. Keep the carriage interiors visible during ordinary play.
 
@@ -59,9 +59,9 @@ Open one panel at a time. Opening or closing a panel preserves the player's paus
 
 ## Acceptance checks
 
-- [ ] `npm test` and `npm run build` pass. The HUD imports no development-only replenishment commands.
-- [ ] Clock, supplies, health and route progress match simulation state through a meal, fuel depletion, refueling and a restart. Each click or keypress triggers one command after repeated restarts.
-- [ ] Pause freezes consumption and movement. Time-scale buttons and keyboard stay synchronized. Detail views and controls still work while paused.
-- [ ] Zoom both carriages. HUD size and placement remain fixed. Clicking the HUD never affects the underlying train. Escape closes the topmost view only.
-- [ ] Check 1672 × 941, 1280 × 720, 844 × 390 and 390 × 844 in a browser. Verify readable text, touch targets, no scrollbars or clipping, and correct pointer coordinates after resize.
-- [ ] Compare the final screen with the concept. All counters show live values and every enabled control works. No station generation, assignments, building, combat or save system is required for this milestone.
+- [x] `npm test` and `npm run build` pass. The HUD imports no development-only replenishment commands.
+- [x] Clock, supplies, health and route progress match simulation state through a meal, fuel depletion, refueling and a restart. Each click or keypress triggers one command after repeated restarts.
+- [x] Pause freezes consumption and movement. Time-scale buttons and keyboard stay synchronized. Detail views and controls still work while paused.
+- [x] Zoom both carriages. HUD size and placement remain fixed. Clicking the HUD never affects the underlying train. Escape closes the topmost view only.
+- [x] Check 1672 × 941, 1280 × 720, 844 × 390 and 390 × 844 in a browser. Verify readable text, touch targets, no scrollbars or clipping, and correct pointer coordinates after resize.
+- [x] Compare the final screen with the concept. All counters show live values and every enabled control works. No station generation, assignments, building, combat or save system is required for this milestone.

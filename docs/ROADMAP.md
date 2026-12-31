@@ -29,8 +29,8 @@ The animated scene, captured in `milestone-1.png` to `milestone-6.png`.
 | --- | --- | --- |
 | 2.1 | Simulation engine, game state, clock, speed, distance | Done |
 | [2.2](MILESTONE-2.2.md) | Fuel, food, health, morale, resource consumption | Done |
-| [2.3](MILESTONE-2.3.md) | Independent HUD matching the concept artwork | Next |
-| 2.4 | Crew selection, assignments, movement | Planned |
+| [2.3](MILESTONE-2.3.md) | Independent HUD matching the concept artwork | Done |
+| [2.4](MILESTONE-2.4.md) | Crew selection, assignments, movement | Next |
 | 2.5 | Stations and scavenging | Planned |
 | 2.6 | Train upgrades and expansion, scrolling camera | Planned |
 | 2.7 | Zombie encounters and combat | Planned |
@@ -41,7 +41,7 @@ The animated scene, captured in `milestone-1.png` to `milestone-6.png`.
 - **Simulation:** pure TypeScript in `src/simulation/`, independent of Phaser.
 - **Tests:** Vitest.
 - **Time controls:** pause, 1×, 2× and 4×.
-- **HUD:** a separate Phaser scene above the world.
+- **HUD:** a separate Phaser scene with a responsive HTML overlay above the world. See [desktop](hud-desktop.png) and [phone](hud-portrait.png).
 - **Saves:** local and versioned. Game state stays plain JSON data so it can be saved directly.
 - **Content:** carriages, survivors, resources and encounters are defined as data.
 

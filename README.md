@@ -3,6 +3,20 @@
 A browser survival game built with Phaser 3, TypeScript and Vite.
 Click either carriage to inspect it. Click again or press Escape to return. Press Space to pause or resume. Press 1, 2 or 3 for 1×, 2× or 4× speed. Press H or click the engine body to toggle the headlight. In development only, press U to add 50 L of fuel, 15 rations and 3 medical kits.
 
+## Survival HUD
+
+[Desktop view](docs/hud-desktop.png) · [Phone view](docs/hud-portrait.png)
+
+- **Crew** shows health, hunger and morale. Treat spends one kit on an injured survivor and restores up to 25 HP. Hunger persists until a meal.
+- **Supplies** shows fuel range, stock and the next meal. Shortage warnings open this panel.
+- **Map** shows remaining distance to Sanctuary, fuel reach and train speed. Brake stops the train while time and hunger continue. Depart accelerates after a stop or refueling.
+- **Pause** freezes the simulation. Use the speed buttons to change the clock. Smaller screens have one cycling speed button. Opening a panel leaves time running. Escape closes the panel first, then exits carriage inspection.
+- **Build** is locked until 2.6. Resupply is development-only until stations exist. The production preview will eventually run out of fuel.
+
+The HUD uses the locally bundled Jersey 10 font from The Soft Type Project Authors under the [SIL Open Font License](public/assets/fonts/jersey-10-OFL.txt).
+
+## Development
+
 Use Node.js 22.20 or compatible and npm.
 
 - `npm ci` installs the locked dependencies on a fresh checkout.
