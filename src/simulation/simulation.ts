@@ -1,5 +1,18 @@
-import { accelerationKmhPerSecond, fuelLitersPerKm, msPerGameMinute } from './config'
-import { newGame, type CrewMember, type GameState, type TimeScale } from './state'
+import {
+  accelerationKmhPerSecond,
+  fuelLitersPerKm,
+  maxHealth,
+  maxMorale,
+  mealIntervalHours,
+  minHealth,
+  minMorale,
+  moraleGainForFullMeal,
+  moraleLossPerMissedServing,
+  msPerGameMinute,
+  starvationHealthLoss,
+  treatmentHealth,
+} from './config'
+import { isLiving, newGame, type CrewId, type CrewMember, type GameState, type TimeScale } from './state'
 
 // Fixed ticks give the same result at any frame rate.
 const tickMs = 50
@@ -44,6 +57,41 @@ export class Simulation {
     this.current.targetSpeedKmh = kmh
   }
 
+  treat(id: string) {
+    const person = this.current.crew.find(member => member.id === id)
+    if (!person) throw new RangeError('Unknown crew member: ' + id)
+    if (!isLiving(person)) throw new RangeError('Cannot treat a dead crew member: ' + id)
+    if (person.health >= maxHealth) throw new RangeError('Crew member is already at full health: ' + id)
+    if (this.current.kits < 1) throw new RangeError('No medical kits remaining')
+    this.current.kits -= 1
+    person.health = Math.min(maxHealth, person.health + treatmentHealth)
+  }
+
+  restart() {
+    this.current = newGame() as MutableGameState
+    this.pendingMs = 0
+    this.previous = { elapsedMs: 0, distanceKm: 0 }
+  }
+
+  livingCrew() {
+    return this.state.crew.filter(isLiving)
+  }
+
+  shortage() {
+    const living = this.livingCrew().length
+    return {
+      fuelEmpty: this.current.fuelLiters <= 0,
+      nextMealServings: living,
+      foodShortfall: Math.max(0, living - this.current.food),
+      hungry: this.current.crew.filter(person => isLiving(person) && person.consecutiveMissedMeals > 0)
+        .map(person => person.id as CrewId),
+    }
+  }
+
+  fuelRangeKm() {
+    return this.current.fuelLiters / fuelLitersPerKm
+  }
+
   /** Time and distance blended between the last two ticks for smooth rendering. */
   view() {
     const { previous, current } = this
@@ -78,5 +126,40 @@ export class Simulation {
       state.targetSpeedKmh = 0
     }
     state.elapsedMs += tickMs
+    this.resolveMeals()
+  }
+
+  private resolveMeals() {
+    const state = this.current
+    const intervalMs = mealIntervalHours * 60 * msPerGameMinute
+    while (state.mealsProcessed < Math.floor(state.elapsedMs / intervalMs)) {
+      this.serveMeal()
+      state.mealsProcessed += 1
+    }
+  }
+
+  private serveMeal() {
+    const state = this.current
+    const diners = state.crew
+      .filter(isLiving)
+      .sort((a, b) => b.consecutiveMissedMeals - a.consecutiveMissedMeals || a.id.localeCompare(b.id))
+    let missed = 0
+    for (const person of diners) {
+      if (state.food >= 1) {
+        state.food -= 1
+        person.consecutiveMissedMeals = 0
+      } else {
+        missed += 1
+        person.consecutiveMissedMeals += 1
+        if (person.consecutiveMissedMeals >= 2) {
+          person.health = Math.max(minHealth, person.health - starvationHealthLoss)
+        }
+      }
+    }
+    if (missed > 0) {
+      state.morale = Math.max(minMorale, state.morale - missed * moraleLossPerMissedServing)
+    } else if (diners.length > 0) {
+      state.morale = Math.min(maxMorale, state.morale + moraleGainForFullMeal)
+    }
   }
 }

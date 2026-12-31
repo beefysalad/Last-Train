@@ -15,3 +15,9 @@ export const minHealth = 0
 export const maxHealth = 100
 export const minMorale = 0
 export const maxMorale = 100
+
+export const mealIntervalHours = 12
+export const starvationHealthLoss = 25
+export const moraleLossPerMissedServing = 2
+export const moraleGainForFullMeal = 1
+export const treatmentHealth = 25

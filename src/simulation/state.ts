@@ -31,6 +31,7 @@ export interface GameState {
   readonly food: number
   readonly kits: number
   readonly morale: number
+  readonly mealsProcessed: number
   readonly crew: readonly CrewMember[]
 }
 
@@ -50,6 +51,7 @@ export function newGame(): GameState {
     food: startingFood,
     kits: startingKits,
     morale: startingMorale,
+    mealsProcessed: 0,
     crew: crewIds.map(id => ({
       id,
       health: startingHealth,
