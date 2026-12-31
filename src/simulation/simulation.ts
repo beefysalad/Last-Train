@@ -57,6 +57,26 @@ export class Simulation {
     this.current.targetSpeedKmh = kmh
   }
 
+  resupply(request: { fuelLiters?: number, food?: number, kits?: number }) {
+    const fuelLiters = request.fuelLiters
+    const food = request.food
+    const kits = request.kits
+    const amounts = [fuelLiters, food, kits].filter(amount => amount !== undefined)
+    if (amounts.length === 0) throw new RangeError('Resupply needs a positive amount')
+    if (fuelLiters !== undefined && (!Number.isFinite(fuelLiters) || fuelLiters <= 0)) {
+      throw new RangeError('Invalid fuel resupply: ' + fuelLiters)
+    }
+    if (food !== undefined && (!Number.isInteger(food) || food <= 0)) {
+      throw new RangeError('Invalid food resupply: ' + food)
+    }
+    if (kits !== undefined && (!Number.isInteger(kits) || kits <= 0)) {
+      throw new RangeError('Invalid kit resupply: ' + kits)
+    }
+    if (fuelLiters !== undefined) this.current.fuelLiters += fuelLiters
+    if (food !== undefined) this.current.food += food
+    if (kits !== undefined) this.current.kits += kits
+  }
+
   treat(id: string) {
     const person = this.current.crew.find(member => member.id === id)
     if (!person) throw new RangeError('Unknown crew member: ' + id)

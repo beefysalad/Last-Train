@@ -3,6 +3,7 @@ import { createCrew, loadCrew } from './crew'
 import Phaser from 'phaser'
 import { assembleTrain } from './carriages'
 import { createLandscape, loadLandscape, railY } from './landscape'
+import { devResupply, devResupplyKey } from './devResupply'
 import { Simulation } from './simulation/simulation'
 import type { TimeScale } from './simulation/state'
 
@@ -41,6 +42,11 @@ class Journey extends Phaser.Scene {
     })
     for (const [key, scale] of timeKeys) {
       this.input.keyboard?.on('keydown-' + key, () => this.simulation.setTimeScale(scale))
+    }
+    if (import.meta.env.DEV) {
+      this.input.keyboard?.on('keydown-' + devResupplyKey, (event: KeyboardEvent) => {
+        if (!event.repeat) this.simulation.resupply(devResupply)
+      })
     }
   }
 
