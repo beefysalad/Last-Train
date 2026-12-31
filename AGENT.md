@@ -6,7 +6,7 @@ Last Train is a side-view browser survival game built with Phaser 3, strict Type
 
 Phase 1, the visual prototype, is complete. Phase 2 adds survival management. [docs/ROADMAP.md](docs/ROADMAP.md) holds the product decisions, milestone status and open questions; read it before gameplay work and update it when a milestone or decision changes.
 
-Milestone 2.1 is in place: a simulation owns time, pause, time scale, speed and distance. Crew routines, cargo transfers, repairs and passing zombies are still scripted visuals driven by its clock. Resources, assignments, stations, combat, saves and the HUD are future work. Check the source before relying on a milestone description.
+Milestone 2.2 is in place: the simulation owns time, pause, time scale, speed, distance, fuel, food, kits, morale and five crew records. Driving spends fuel. Meals, hunger, health, treatment and resupply are simulation commands and ticks. Crew routines, cargo transfers, repairs and passing zombies are still scripted visuals driven by the clock. Assignments, stations, combat, saves and the HUD are future work. Check the source before relying on a milestone description.
 
 - Use `docs/last-train-concept.png` for the intended art direction and HUD.
 - Use `docs/milestone-6.png` as the baseline for the assembled scene.
@@ -28,7 +28,8 @@ There is no lint script yet. Run the tests and the build after code changes. Wri
 
 | File | Responsibility |
 | --- | --- |
-| `src/main.ts` | Journey scene, loading, time controls, km-to-pixel scale |
+| `src/main.ts` | Journey scene, loading, time controls, km-to-pixel scale, development resupply key |
+| `src/devResupply.ts` | Development-only resupply key and amounts |
 | `src/simulation/` | Game state and rules, with tests alongside |
 | `src/simulation/config.ts` | Tunable balance values |
 | `src/landscape.ts` | Rail height, parallax, track, foreground silhouettes |
@@ -54,7 +55,7 @@ There is no lint script yet. Run the tests and the build after code changes. Wri
 1. Confirm all three vehicles, five crew members and scenery render without missing textures or console errors.
 2. Watch the rail contact, couplers and exhaust during travel. Check for seams as the landscape repeats.
 3. Click each carriage to zoom. Click it again or press Escape to return. Check furniture and crew alignment.
-4. Press Space to pause and resume. Press 1, 2 and 3 for 1×, 2× and 4× speed. Toggle the storm with R and the headlight with H or a click on the engine body.
+4. Press Space to pause and resume. Press 1, 2 and 3 for 1×, 2× and 4× speed. Toggle the storm with R and the headlight with H or a click on the engine body. In development, U adds 50 L of fuel, 15 rations and 3 kits. Confirm the production preview ignores U.
 5. For layout changes, resize the viewport and verify the train and controls remain accessible.
 
 Update this guide when commands, architecture or controls change. Keep other agent entry files short and refer to this guide for shared instructions.

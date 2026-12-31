@@ -28,8 +28,8 @@ The animated scene, captured in `milestone-1.png` to `milestone-6.png`.
 | Milestone | Feature | Status |
 | --- | --- | --- |
 | 2.1 | Simulation engine, game state, clock, speed, distance | Done |
-| [2.2](MILESTONE-2.2.md) | Fuel, food, health, morale, resource consumption | Next |
-| [2.3](MILESTONE-2.3.md) | Independent HUD matching the concept artwork | Planned |
+| [2.2](MILESTONE-2.2.md) | Fuel, food, health, morale, resource consumption | Done |
+| [2.3](MILESTONE-2.3.md) | Independent HUD matching the concept artwork | Next |
 | 2.4 | Crew selection, assignments, movement | Planned |
 | 2.5 | Stations and scavenging | Planned |
 | 2.6 | Train upgrades and expansion, scrolling camera | Planned |
@@ -45,19 +45,25 @@ The animated scene, captured in `milestone-1.png` to `milestone-6.png`.
 - **Saves:** local and versioned. Game state stays plain JSON data so it can be saved directly.
 - **Content:** carriages, survivors, resources and encounters are defined as data.
 
-## Proposed balance values
+## Balance values
 
-The campaign target is 145–180 minutes at 1×, roughly seven game days including stops. These values are a first tuning pass and may change after playtesting. Milestone 2.2 introduces the planned ones; its plan has the full list.
+The campaign target is 145–180 minutes at 1×, roughly seven game days including stops. These values are a first tuning pass and may change after playtesting.
 
-| Value | In the game now | Planned for 2.2 |
-| --- | --- | --- |
-| Clock at 1× | 1 real second = 1 game minute | Unchanged |
-| Journey start | Day 1, 18:00, to match the dusk artwork | Unchanged |
-| Cruise speed | 40 km/h | 10 km/h, with 20 km/h reserved for upgrades |
-| Acceleration and braking | 4 km/h per simulated second | Unchanged |
-| Starvation | None | 25 health per missed meal, from the second in a row |
+| Value | In the game now |
+| --- | --- |
+| Clock at 1× | 1 real second = 1 game minute |
+| Journey start | Day 1, 18:00, to match the dusk artwork |
+| Cruise speed | 10 km/h, with 20 km/h reserved for upgrades |
+| Acceleration and braking | 4 km/h per simulated second |
+| Starting supplies | 100 L fuel, 30 rations, 5 kits, morale 75 |
+| Fuel use | 0.3 L per km, no idle burn |
+| Measured first tank | About 333.33 km, then the train stops and time continues |
+| Meals | One ration per living survivor every 12 game hours |
+| First meal | Day 2, 06:00 |
+| Starvation | First miss causes hunger; each later consecutive miss costs 25 health |
+| Treatment | One kit restores up to 25 health and does not clear hunger |
 
-At 10 km/h, 1,000 km of nonstop travel takes 100 game hours, or 100 real minutes at 1×.
+At 10 km/h, 1,000 km of nonstop travel takes 100 game hours, or 100 real minutes at 1×. Station design still needs to offer fuel before the first tank runs out. Until 2.5, development resupply and test fixtures stand in for scavenging.
 
 ## Open questions
 

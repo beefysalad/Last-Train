@@ -1,7 +1,7 @@
 # Last Train
 
 A browser survival game built with Phaser 3, TypeScript and Vite.
-Click either carriage to inspect it. Click again or press Escape to return. Press Space to pause or resume. Press 1, 2 or 3 for 1×, 2× or 4× speed. Press H or click the engine body to toggle the headlight.
+Click either carriage to inspect it. Click again or press Escape to return. Press Space to pause or resume. Press 1, 2 or 3 for 1×, 2× or 4× speed. Press H or click the engine body to toggle the headlight. In development only, press U to add 50 L of fuel, 15 rations and 3 medical kits.
 
 Use Node.js 22.20 or compatible and npm.
 
@@ -55,4 +55,14 @@ The painted rain marks on the carriage roofs and windows remain in both modes.
 The 12 wheel faces turn by distance divided by rolling radius. Each body
 samples the track at its own position while the wheelsets remain on the rail.
 Cabin lamps and the stove cast warm light. Passing zombie silhouettes are
-scenery only. This prototype has no combat, inventory or survival simulation.
+scenery only.
+
+## Milestone 2.2
+
+A new run starts with five survivors, 100 L of fuel, 30 rations, 5 medical
+kits and morale 75. The train cruises at 10 km/h and spends 0.3 L per km.
+The scenery still scrolls at the old visual pace. An empty tank stops the
+train; time and meals continue. Living survivors eat one ration every 12
+game hours, starting on Day 2 at 06:00. Missed meals cause hunger, then
+health loss, then death. There is still no HUD, job assignment, station
+stop, combat or save system.
