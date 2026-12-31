@@ -4,3 +4,13 @@ export const startMinuteOfDay = 18 * 60
 export const cruiseSpeedKmh = 40
 /** Speed change per second of simulated time. */
 export const accelerationKmhPerSecond = 4
+
+export const startingFuelLiters = 100
+export const startingFood = 30
+export const startingKits = 5
+export const startingHealth = 100
+export const startingMorale = 75
+export const minHealth = 0
+export const maxHealth = 100
+export const minMorale = 0
+export const maxMorale = 100

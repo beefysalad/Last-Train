@@ -1,16 +1,24 @@
 import { accelerationKmhPerSecond, msPerGameMinute } from './config'
-import { newGame, type GameState, type TimeScale } from './state'
+import { newGame, type CrewMember, type GameState, type TimeScale } from './state'
 
 // Fixed ticks give the same result at any frame rate.
 const tickMs = 50
 
+type MutableCrewMember = { -readonly [K in keyof CrewMember]: CrewMember[K] }
+type MutableGameState = {
+  -readonly [K in keyof GameState]: K extends 'crew' ? MutableCrewMember[] : GameState[K]
+}
+
 export class Simulation {
-  private readonly current = newGame()
+  private current: MutableGameState = newGame() as MutableGameState
   private pendingMs = 0
   private previous = { elapsedMs: 0, distanceKm: 0 }
 
-  get state(): Readonly<GameState> {
-    return this.current
+  get state(): GameState {
+    return {
+      ...this.current,
+      crew: this.current.crew.map(person => ({ ...person })),
+    }
   }
 
   advance(realMs: number) {
