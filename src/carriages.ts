@@ -61,7 +61,6 @@ export function assembleTrain(scene: Phaser.Scene, railY: number) {
   for (const { car, shell } of [sleeper, workshop]) {
     shell.on('pointerdown', () => inspect(car.x))
   }
-  scene.input.keyboard?.on('keydown-ESC', () => inspect())
   const suspension = [
     { body: train, roll: runningGear(scene, train.x + 5.6, railY, 92, 0.2496) },
     ...[sleeper, workshop].map(({ car }) => ({
@@ -71,5 +70,5 @@ export function assembleTrain(scene: Phaser.Scene, railY: number) {
   const travel = (distance: number) => {
     for (const { body, roll } of suspension) body.y = railY + roll(distance)
   }
-  return { travel, chassis, sleeper: sleeper.car, workshop: workshop.car }
+  return { resetCamera: () => inspect(), travel, chassis, sleeper: sleeper.car, workshop: workshop.car }
 }

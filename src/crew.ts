@@ -1,3 +1,4 @@
+import { isLiving, type GameState } from './simulation/state'
 import Phaser from 'phaser'
 
 export function loadCrew(scene: Phaser.Scene) {
@@ -46,19 +47,27 @@ export function createCrew(scene: Phaser.Scene, cars: { chassis: Car, sleeper: C
     car.add([shadow, person.sprite.setPosition(x, y)])
     return shadow
   }
-  stand(cars.sleeper, ellie, -84)
-  stand(cars.sleeper, marcus, 79)
+  const notebookShadow = stand(cars.sleeper, ellie, -84)
+  const guardShadow = stand(cars.sleeper, marcus, 79)
   marcus.sprite.setFlipX(true)
-  stand(cars.workshop, riley, -47)
+  const mechanicShadow = stand(cars.workshop, riley, -47)
   const cargoShadow = stand(cars.workshop, sam, 55, -76)
 
+  const figures = {
+    jack: [jack.sprite], riley: [riley.sprite, mechanicShadow],
+    ellie: [ellie.sprite, notebookShadow], marcus: [marcus.sprite, guardShadow],
+    sam: [sam.sprite, cargoShadow],
+  }
   const routines = [
     { person: riley, tick: 155, frames: [0,0,1,2,2,1,3,3,0,0,0,0] },
     { person: jack, tick: 330, frames: [0,0,0,0,1,2,1,3,3,3,3,3,3] },
     { person: ellie, tick: 380, frames: [0,0,1,1,2,1,0,0,0,3,3,3] },
     { person: marcus, tick: 420, frames: [3,3,3,0,1,2,2,1,0,3,3,3,3,3] },
   ]
-  return (ms: number) => {
+  return (ms: number, crew: GameState['crew']) => {
+    for (const person of crew) {
+      for (const part of figures[person.id]) part.visible = isLiving(person)
+    }
     for (const { person, tick, frames } of routines) {
       person.pose(frames[Math.floor(ms / tick) % frames.length])
     }

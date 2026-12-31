@@ -1,3 +1,4 @@
+import { newGame } from './simulation/state'
 import { expect, test, vi } from 'vitest'
 
 // Phaser needs a browser on import. Crew code only uses its types.
@@ -26,12 +27,13 @@ function fakeTextures() {
   }
 }
 
-function startScene(textures: ReturnType<typeof fakeTextures>) {
+function startScene(textures: ReturnType<typeof fakeTextures>, parts: Record<string,unknown>[] = []) {
   const object = () => {
     const self: Record<string, unknown> = {}
     for (const m of ['setName', 'setScale', 'setFrame', 'setOrigin', 'setPosition', 'setFlipX']) {
       self[m] = () => self
     }
+    parts.push(self)
     return self
   }
   const car = { add() {}, addAt() {} }
@@ -41,6 +43,16 @@ function startScene(textures: ReturnType<typeof fakeTextures>) {
 
 test('the crew can be created again when the scene restarts', () => {
   const textures = fakeTextures()
-  startScene(textures)(0)
-  expect(() => startScene(textures)(0)).not.toThrow()
+  startScene(textures)(0, newGame().crew)
+  expect(() => startScene(textures)(0, newGame().crew)).not.toThrow()
+})
+
+test('death hides the survivor and shadow, and fresh state restores them', () => {
+  const parts: Record<string, unknown>[] = []
+  const update = startScene(fakeTextures(), parts)
+  const { crew } = newGame()
+  update(0, crew.map(member => member.id === 'riley' ? { ...member, health: 0 } : member))
+  expect(parts.filter(part => !part.visible)).toHaveLength(2)
+  update(0, crew)
+  expect(parts.every(part => part.visible)).toBe(true)
 })

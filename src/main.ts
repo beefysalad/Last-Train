@@ -5,16 +5,15 @@ import { assembleTrain } from './carriages'
 import { createLandscape, loadLandscape, railY } from './landscape'
 import { devResupply, devResupplyKey } from './devResupply'
 import { Simulation } from './simulation/simulation'
-import type { TimeScale } from './simulation/state'
+import { Hud } from './hud/Hud'
 
 // 10 km/h scrolls the rail at 240 pixels per second at 1x.
 const pixelsPerKm = 1440
-const timeKeys: [string, TimeScale][] = [['ONE', 1], ['TWO', 2], ['THREE', 4]]
 
 class Journey extends Phaser.Scene {
   private simulation!: Simulation
-  private animateCrew!: (ms: number) => void
-  private atmosphere!: (ms: number) => void
+  private animateCrew!: ReturnType<typeof createCrew>
+  private atmosphere!: ReturnType<typeof createAtmosphere>
   private travel!: (distance: number) => void
   private scroll!: (distance: number) => void
 
@@ -34,15 +33,11 @@ class Journey extends Phaser.Scene {
     this.travel = train.travel
     this.travel(0)
     this.animateCrew = createCrew(this, train)
-    this.animateCrew(0)
+    this.animateCrew(0, this.simulation.state.crew)
     this.atmosphere = createAtmosphere(this, train)
-    this.atmosphere(0)
-    this.input.keyboard?.on('keydown-SPACE', (event: KeyboardEvent) => {
-      if (!event.repeat) this.simulation.togglePause()
-    })
-    for (const [key, scale] of timeKeys) {
-      this.input.keyboard?.on('keydown-' + key, () => this.simulation.setTimeScale(scale))
-    }
+    this.atmosphere(0, this.simulation.state)
+    this.scene.launch('Hud', { sim: this.simulation, resetCamera: train.resetCamera })
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scene.stop('Hud'))
     if (import.meta.env.DEV) {
       this.input.keyboard?.on('keydown-' + devResupplyKey, (event: KeyboardEvent) => {
         if (!event.repeat) this.simulation.resupply(devResupply)
@@ -51,13 +46,14 @@ class Journey extends Phaser.Scene {
   }
 
   update(_time: number, delta: number) {
-    if (this.simulation.state.paused) return
     this.simulation.advance(Math.min(delta, 64))
+    const state = this.simulation.state
+    if (state.paused) return
     const { elapsedMs, distanceKm } = this.simulation.view()
     const distance = distanceKm * pixelsPerKm
     this.travel(distance)
-    this.animateCrew(elapsedMs)
-    this.atmosphere(elapsedMs)
+    this.animateCrew(elapsedMs, state.crew)
+    this.atmosphere(elapsedMs, state)
     this.scroll(distance)
   }
 }
@@ -68,5 +64,5 @@ export const game = new Phaser.Game({
   width: 1672,
   height: 941,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  scene: Journey,
+  scene: [Journey, Hud],
 })

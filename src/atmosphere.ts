@@ -1,3 +1,5 @@
+import { isLiving, type GameState } from './simulation/state'
+import { cruiseSpeedKmh } from './simulation/config'
 import Phaser from 'phaser'
 import type { assembleTrain } from './carriages'
 
@@ -129,13 +131,13 @@ export function createAtmosphere(scene: Phaser.Scene, train: Train) {
     phase: i / 64, lift: Math.random() * 50, radius: 12 + Math.random() * 18,
   }))
 
-  return (ms: number) => {
+  return (ms: number, state: GameState) => {
     weather(ms)
     stove.setAlpha(0.42 + 0.08 * Math.sin(ms / 127) + 0.04 * Math.sin(ms / 57))
     train.chassis.getWorldTransformMatrix().transformPoint(576, 24, stack)
     for (const puff of smoke) {
       const age = (ms / 2100 + puff.phase) % 1
-      const x = stack.x - 470 * age ** 1.4
+      const x = stack.x - (25 + 445 * state.speedKmh / cruiseSpeedKmh) * age ** 1.4
       const y = stack.y - Math.sqrt(age) * (100 + puff.lift) + Math.sin(ms / 300 + age * 14) * 16 * Math.sqrt(age)
       puff.sprite.setPosition(x, y).setScale(0.7 + puff.radius * Math.sqrt(age) / 10)
         .setAlpha(0.69 * (1 - age) ** 2)
@@ -151,7 +153,7 @@ export function createAtmosphere(scene: Phaser.Scene, train: Train) {
     // One short burst as Riley lowers the wrench onto the engine.
     sparks.clear()
     const t = (ms % 1860 - 465) / 360
-    if (t >= 0 && t < 1) {
+    if (t >= 0 && t < 1 && state.crew.some(member => member.id === 'riley' && isLiving(member))) {
       for (let i = 0; i < 10; i++) {
         const vx = Math.sin(i * 11) * 33
         const vy = 38 + (i * 17 % 58)

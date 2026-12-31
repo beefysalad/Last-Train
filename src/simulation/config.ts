@@ -21,3 +21,6 @@ export const starvationHealthLoss = 25
 export const moraleLossPerMissedServing = 2
 export const moraleGainForFullMeal = 1
 export const treatmentHealth = 25
+
+export const sanctuaryKm = 1000
+export const lowFuelKm = 50
