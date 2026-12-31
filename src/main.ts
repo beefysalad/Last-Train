@@ -6,8 +6,8 @@ import { createLandscape, loadLandscape, railY } from './landscape'
 import { Simulation } from './simulation/simulation'
 import type { TimeScale } from './simulation/state'
 
-// 40 km/h scrolls the rail at 240 pixels per second at 1x.
-const pixelsPerKm = 360
+// 10 km/h scrolls the rail at 240 pixels per second at 1x.
+const pixelsPerKm = 1440
 const timeKeys: [string, TimeScale][] = [['ONE', 1], ['TWO', 2], ['THREE', 4]]
 
 class Journey extends Phaser.Scene {

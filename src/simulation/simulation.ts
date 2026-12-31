@@ -1,4 +1,4 @@
-import { accelerationKmhPerSecond, msPerGameMinute } from './config'
+import { accelerationKmhPerSecond, fuelLitersPerKm, msPerGameMinute } from './config'
 import { newGame, type CrewMember, type GameState, type TimeScale } from './state'
 
 // Fixed ticks give the same result at any frame rate.
@@ -40,6 +40,7 @@ export class Simulation {
 
   setTargetSpeed(kmh: number) {
     if (!Number.isFinite(kmh) || kmh < 0) throw new RangeError('Invalid target speed: ' + kmh)
+    if (this.current.fuelLiters <= 0) return
     this.current.targetSpeedKmh = kmh
   }
 
@@ -58,10 +59,24 @@ export class Simulation {
     this.previous = { elapsedMs: state.elapsedMs, distanceKm: state.distanceKm }
     const change = accelerationKmhPerSecond * tickMs / 1000
     const before = state.speedKmh
-    state.speedKmh = before < state.targetSpeedKmh
-      ? Math.min(before + change, state.targetSpeedKmh)
-      : Math.max(before - change, state.targetSpeedKmh)
-    state.distanceKm += (before + state.speedKmh) / 2 * tickMs / (msPerGameMinute * 60)
+    if (state.fuelLiters <= 0) {
+      state.speedKmh = 0
+      state.targetSpeedKmh = 0
+    } else {
+      state.speedKmh = before < state.targetSpeedKmh
+        ? Math.min(before + change, state.targetSpeedKmh)
+        : Math.max(before - change, state.targetSpeedKmh)
+    }
+    const proposedKm = (before + state.speedKmh) / 2 * tickMs / (msPerGameMinute * 60)
+    const maxKm = state.fuelLiters / fuelLitersPerKm
+    const traveledKm = Math.min(proposedKm, maxKm)
+    state.distanceKm += traveledKm
+    state.fuelLiters -= traveledKm * fuelLitersPerKm
+    if (traveledKm < proposedKm || state.fuelLiters <= 1e-12) {
+      state.fuelLiters = 0
+      state.speedKmh = 0
+      state.targetSpeedKmh = 0
+    }
     state.elapsedMs += tickMs
   }
 }
